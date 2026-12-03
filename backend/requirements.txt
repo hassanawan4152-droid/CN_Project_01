@@ -1,0 +1,8 @@
+flask
+flask-jwt-extended
+flask-sqlalchemy
+pymysql
+cryptography
+bcrypt
+python-dotenv
+gunicorn

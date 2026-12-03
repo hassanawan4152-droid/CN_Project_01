@@ -1,0 +1,15 @@
+[Unit]
+Description=Flask API on bscs25131-api
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+User=vboxuser
+WorkingDirectory=/home/vboxuser/api
+EnvironmentFile=/home/vboxuser/api/.env
+ExecStart=/home/vboxuser/api/venv/bin/gunicorn -w 2 -b 192.168.31.20:8000 --access-logfile - app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
