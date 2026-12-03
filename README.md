@@ -68,12 +68,10 @@ All routes are under `/api/v1/`.
 .
 ├── README.md
 ├── frontend/              React source code (no node_modules, no build output)
-├── backend/               Flask API, requirements.txt, .env.example, api.service, schema
-├── nginx/                 Nginx site config for VM1 and for the Docker web container
-├── docker/                docker-compose.yml, Dockerfile, .env.example
-├── tls/                   Certificate commands and the public web.crt (no private keys)
-├── firewall/              UFW output and nmap/nc test results from both VMs
-└── docs/                  Report PDF and the break-and-fix log
+├── backend/               Flask API (app.py), requirements.txt, api.service (VM2)
+├── nginx/                 vm1-lab.conf (VM1) and docker-default.conf (Docker)
+├── docker/                docker-compose.yml, backend Dockerfile, nginx config, .env.example
+└── ufw/                   ufw status output from both VMs (ufw-web.txt, ufw-api.txt)
 ```
 
 ## Secrets
@@ -87,13 +85,15 @@ environments are excluded through `.gitignore`.
 
 **VM deployment**
 
-1. Configure static IPs with netplan (see `docs/`), and add
-   `192.168.31.20 api.lab.local` to `/etc/hosts` on VM1.
-2. VM2: install MySQL (bind to `127.0.0.1`), create `appdb` and `appuser`, then run the
-   backend with `sudo systemctl enable --now api`.
-3. VM1: copy the React build to `/var/www/app`, install the file from `nginx/` into
-   `/etc/nginx/sites-available/lab`, create the certificate (see `tls/`), then reload Nginx.
-4. Apply the UFW rules from `firewall/` on both VMs.
+1. Configure static IPs with netplan (enp0s8: 192.168.31.10/24 on VM1, 192.168.31.20/24
+   on VM2), and add `192.168.31.20 api.lab.local` to `/etc/hosts` on VM1.
+2. VM2: install MySQL (bind to `127.0.0.1`), create `appdb` and `appuser`, put the
+   secrets in a `.env` file, then run the backend with `sudo systemctl enable --now api`
+   (`backend/api.service`).
+3. VM1: copy the React build to `/var/www/app`, use `nginx/vm1-lab.conf` as
+   `/etc/nginx/sites-available/lab`, create the self-signed certificate with `openssl req -x509`
+   (CN and SAN with the hostname and 192.168.31.10), then reload Nginx.
+4. Enable UFW on both VMs with default deny and the rules shown in `ufw/`.
 
 **Docker deployment (on bscs25131-docker)**
 
